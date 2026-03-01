@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Simple RAG Chatbot</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#0f172a;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+#app{
+width:650px;
+height:720px;
+background:#1e293b;
+border-radius:14px;
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+#header{
+padding:14px;
+background:#020617;
+font-weight:bold;
+}
+
+#upload{
+padding:10px;
+border-bottom:1px solid #334155;
+}
+
+#messages{
+flex:1;
+overflow:auto;
+padding:20px;
+}
+
+.msg{
+margin-bottom:12px;
+max-width:75%;
+padding:10px;
+border-radius:10px;
+}
+
+.user{
+background:#0284c7;
+margin-left:auto;
+}
+
+.bot{
+background:#16a34a;
+}
+
+#inputArea{
+display:flex;
+border-top:1px solid #334155;
+}
+
+input{
+flex:1;
+padding:12px;
+border:none;
+outline:none;
+}
+
+button{
+padding:10px 16px;
+background:#38bdf8;
+border:none;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<div id="header">Simple RAG Chatbot</div>
+
+<div id="upload">
+<input type="file" id="pdf"/>
+<button onclick="upload()">Upload PDF</button>
+</div>
+
+<div id="messages"></div>
+
+<div id="inputArea">
+<input id="q" placeholder="Ask something about the document"/>
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+async function upload(){
+
+const file=document.getElementById("pdf").files[0]
+
+if(!file){
+alert("Select a PDF")
+return
+}
+
+const form=new FormData()
+form.append("file",file)
+
+await fetch("/upload",{method:"POST",body:form})
+
+alert("PDF indexed successfully")
+}
+
+async function send(){
+
+const q=document.getElementById("q").value
+if(!q) return
+
+const box=document.getElementById("messages")
+
+box.innerHTML+=`<div class="msg user">${q}</div>`
+
+document.getElementById("q").value=""
+
+const res=await fetch("/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({question:q})
+})
+
+const data=await res.json()
+
+box.innerHTML+=`<div class="msg bot">${data.answer}</div>`
+
+box.scrollTop=box.scrollHeight
+
+}
+
+</script>
+
+</body>
+</html>
